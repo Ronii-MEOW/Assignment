@@ -133,4 +133,34 @@ class Panzio(EpitettSzallas):
             raise ValueError("A reggeli csak igaz vagy hamis lehet! ٩(ˋᗣˊ*)")
         self._reggeli = ertek
 
-        
+
+class Camping(Szallashely):
+
+    def __init__(self, azonosito, fajta, iranyitoszam, varos, utca, hazszam,
+                 vizparti):
+        super().__init__(azonosito, fajta, iranyitoszam, varos, utca, hazszam)
+        self.vizparti = vizparti
+
+    @property
+    def vizparti(self):
+        return self._vizparti
+
+    @vizparti.setter
+    def vizparti(self, ertek):
+        if type(ertek) != bool:
+            raise ValueError("A vízparti értéke csak igaz vagy hamis lehet!")
+        self._vizparti = ertek
+
+    def aktualis_ar(self):
+        if self.vizparti:
+            return 5000
+        return 3500
+
+
+    
+
+
+
+
+
+
