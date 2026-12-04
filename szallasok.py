@@ -113,3 +113,24 @@ class Szalloda(EpitettSzallas):
         if type(ertek) != bool:
             raise ValueError("A wellness csak igaz vagy hamis lehet! ٩(ˋᗣˊ*)")
         self._wellness = ertek
+
+
+class Panzio(EpitettSzallas):
+
+    def __init__(self, azonosito, fajta, iranyitoszam, varos, utca, hazszam,
+                 alap_szoba_ar, csillagok_szama, reggeli):
+        super().__init__(azonosito, fajta, iranyitoszam, varos, utca, hazszam,
+                         alap_szoba_ar, csillagok_szama)
+        self.reggeli = reggeli
+
+    @property
+    def reggeli(self):
+        return self._reggeli
+
+    @reggeli.setter
+    def reggeli(self, ertek):
+        if type(ertek) != bool:
+            raise ValueError("A reggeli csak igaz vagy hamis lehet! ٩(ˋᗣˊ*)")
+        self._reggeli = ertek
+
+        
