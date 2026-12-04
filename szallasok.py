@@ -63,3 +63,34 @@ class Szallashely(ABC):
     @abstractmethod
     def aktualis_ar(self):
         pass
+
+class EpitettSzallas(Szallashely):
+
+        def __init__(self, azonosito, fajta, iranyitoszam, varos, utca, hazszam,
+                     alap_szoba_ar, csillagok):
+            super().__init__(azonosito, fajta, iranyitoszam, varos, utca, hazszam)
+            self.alap_szoba_ar = alap_szoba_ar
+            self.csillagok = csillagok
+
+        @property
+        def alap_szoba_ar(self):
+            return self._alap_szoba_ar
+
+        @alap_szoba_ar.setter
+        def alap_szoba_ar(self, ertek):
+            if type(ertek) not in (int, float) or ertek <= 0:
+                raise ValueError("Az alap szobaár csak pozitív szám lehet!")
+            self._alap_szoba_ar = ertek
+
+        @property
+        def csillagok_szama(self):
+            return self._csillagok_szama
+
+        @csillagok_szama.setter
+        def csillagok_szama(self, ertek):
+            if type(ertek) != int or ertek < 1 or ertek > 5:
+                raise ValueError("A csillagok száma 1 és 5 közötti lehet!")
+            self._csillagok_szama = ertek
+
+        def aktualis_ar(self):
+            return self.alap_szoba_ar + (self.alap_szoba_ar / 10 * self.csillagok_szama)
