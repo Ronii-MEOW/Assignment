@@ -79,7 +79,7 @@ class EpitettSzallas(Szallashely):
         @alap_szoba_ar.setter
         def alap_szoba_ar(self, ertek):
             if type(ertek) not in (int, float) or ertek <= 0:
-                raise ValueError("Az alap szobaár csak pozitív szám lehet!")
+                raise ValueError("Az alap szobaár csak pozitív szám lehet! ٩(ˋᗣˊ*)")
             self._alap_szoba_ar = ertek
 
         @property
@@ -89,8 +89,27 @@ class EpitettSzallas(Szallashely):
         @csillagok_szama.setter
         def csillagok_szama(self, ertek):
             if type(ertek) != int or ertek < 1 or ertek > 5:
-                raise ValueError("A csillagok száma 1 és 5 közötti lehet!")
+                raise ValueError("A csillagok száma 1 és 5 közötti lehet! ٩(ˋᗣˊ*)")
             self._csillagok_szama = ertek
 
         def aktualis_ar(self):
             return self.alap_szoba_ar + (self.alap_szoba_ar / 10 * self.csillagok_szama)
+
+
+class Szalloda(EpitettSzallas):
+
+    def __init__(self, azonosito, fajta, iranyitoszam, varos, utca, hazszam,
+                 alap_szoba_ar, csillagok_szama, wellness):
+        super().__init__(azonosito, fajta, iranyitoszam, varos, utca, hazszam,
+                         alap_szoba_ar, csillagok_szama)
+        self.wellness = wellness
+
+    @property
+    def wellness(self):
+        return self._wellness
+
+    @wellness.setter
+    def wellness(self, ertek):
+        if type(ertek) != bool:
+            raise ValueError("A wellness csak igaz vagy hamis lehet! ٩(ˋᗣˊ*)")
+        self._wellness = ertek
