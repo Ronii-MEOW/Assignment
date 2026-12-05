@@ -188,6 +188,34 @@ class Foglalas:
             raise ValueError("A foglalás vége későbbi legyen a kezdeténél! ٩(ˋᗣˊ*)")
 
 
+class IdoszakosAjanlat:
+    def __init__(self, szallashely_azonosito, kedvezmeny, kezdet, veg):
+        self.szallashely_azonosito = szallashely_azonosito
+        self.kedvezmeny = kedvezmeny
+
+        if type(szallashely_azonosito) != str or len(szallashely_azonosito) != 8:
+            raise ValueError("Érvénytelen szálláshely azonosító, 8 karakternyi szöveget adj meg! ٩(ˋᗣˊ*)")
+
+        if type(kedvezmeny) not in (int, float) or kedvezmeny <= 0 or kedvezmeny > 100:
+            raise ValueError("A kedvezmény 0 és 100 százalék közötti legyen! ٩(ˋᗣˊ*)")
+
+        try:
+            self.kezdet = dt.strptime(kezdet, "%Y-%m-%d").date()
+            self.veg = dt.strptime(veg, "%Y-%m-%d").date()
+        except ValueError:
+            raise ValueError("A dátum formátuma év-hónap-nap legyen! ٩(ˋᗣˊ*)")
+
+        if self.kezdet >= self.veg:
+            raise ValueError("Az ajánlat vége későbbi legyen a kezdeténél! ٩(ˋᗣˊ*)")
+
+    def ervenyes(self, datum):
+        return self.kezdet <= datum <= self.veg
+
+    def akcios_ar(self, eredeti_ar):
+        return eredeti_ar * (1 - self.kedvezmeny / 100)
+
+
+
 
 
 
