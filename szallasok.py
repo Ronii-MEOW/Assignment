@@ -1,6 +1,6 @@
 from abc import ABC, abstractmethod
 from datetime import datetime as dt
-
+import hashlib
 
 class Szallashely(ABC):
     def __init__(self, azonosito, fajta, iranyitoszam, varos, utca, hazszam):
@@ -213,6 +213,32 @@ class IdoszakosAjanlat:
 
     def akcios_ar(self, eredeti_ar):
         return eredeti_ar * (1 - self.kedvezmeny / 100)
+
+class Felhasznalo:
+    def __init__(self, felhasznalonev, jelszo, jogosultsag):
+        if not felhasznalonev.strip():
+            raise ValueError("A felhasználónév nem lehet üres! ٩(ˋᗣˊ*)")
+
+        if not jelszo:
+            raise ValueError("A jelszó nem lehet üres! ٩(ˋᗣˊ*)")
+
+        jogosultsag = jogosultsag.lower()
+        if jogosultsag not in ("admin", "felhasználó"):
+            raise ValueError("Érvénytelen jogosultság! ٩(ˋᗣˊ*)")
+
+        self.felhasznalonev = felhasznalonev
+        self.jelszo_hash = hashlib.sha256(
+            jelszo.encode("utf-8")
+        ).hexdigest()
+        self.jogosultsag = jogosultsag
+
+    def jelszo_ellenorzo(self, jelszo):
+        megadott_hash = hashlib.sha256(
+            jelszo.encode("utf-8")
+        ).hexdigest()
+
+        return self.jelszo_hash == megadott_hash
+
 
 
 
