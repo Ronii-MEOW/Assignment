@@ -1,6 +1,7 @@
 from abc import ABC, abstractmethod
 from datetime import datetime as dt
 import hashlib
+import psycopg2
 
 class Szallashely(ABC):
     def __init__(self, azonosito, fajta, iranyitoszam, varos, utca, hazszam):
@@ -239,6 +240,164 @@ class Felhasznalo:
 
         return self.jelszo_hash == megadott_hash
 
+def szallashely_mentes(szallashely):
+    kapcsolat = adatbazis_kapcsolat()
+    kurzor = kapcsolat.cursor()
+
+    if type(szallashely) == Szalloda:
+        tipus = "Szalloda"
+        alap_ar = szallashely.alap_szoba_ar
+        csillag = szallashely.csillagok_szama
+        wellness = szallashely.wellness
+        reggeli = None
+        vizparti = None
+
+    elif type(szallashely) == Panzio:
+        tipus = "Panzio"
+        alap_ar = szallashely.alap_szoba_ar
+        csillag = szallashely.csillagok_szama
+        wellness = None
+        reggeli = szallashely.reggeli
+        vizparti = None
+
+    else:
+        tipus = "Camping"
+        alap_ar = None
+        csillag = None
+        wellness = None
+        reggeli = None
+        vizparti = szallashely.vizparti
+
+    kurzor.execute("""
+        INSERT INTO szallashelyek
+        VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+    """, (
+        szallashely.azonosito,
+        szallashely.fajta,
+        szallashely.iranyitoszam,
+        szallashely.varos,
+        szallashely.utca,
+        szallashely.hazszam,
+        tipus,
+        alap_ar,
+        csillag,
+        wellness,
+        reggeli,
+        vizparti
+    ))
+
+    kapcsolat.commit()
+    kurzor.close()
+    kapcsolat.close()
+def szallashely_torlese(azonosito):
+    kapcsolat = adatbazis_kapcsolat()
+    kurzor = kapcsolat.cursor()
+    kurzor.execute(
+        "DELETE FROM szallashelyek WHERE azonosito = %s",
+        (azonosito,)
+    )
+    kapcsolat.commit()
+    kurzor.close()
+    kapcsolat.close()
+
+def szallashelyek_betoltese():
+    kapcsolat = adatbazis_kapcsolat()
+    kurzor = kapcsolat.cursor()
+
+    kurzor.execute("SELECT * FROM szallashelyek")
+    adatok = kurzor.fetchall()
+
+    szallashelyek = SzallashelyekListaja()
+
+    for adat in adatok:
+        azonosito, fajta, iranyitoszam, varos, utca, hazszam, tipus, alap_ar, csillag, wellness, reggeli, vizparti = adat
+
+        if tipus == "Szalloda":
+            szallashely = Szalloda(
+                azonosito, fajta, iranyitoszam, varos, utca, hazszam,
+                alap_ar, csillag, wellness
+            )
+
+        elif tipus == "Panzio":
+            szallashely = Panzio(
+                azonosito, fajta, iranyitoszam, varos, utca, hazszam,
+                alap_ar, csillag, reggeli
+            )
+
+        else:
+            szallashely = Camping(
+                azonosito, fajta, iranyitoszam, varos, utca, hazszam,
+                vizparti
+            )
+
+        list.append(szallashelyek, szallashely)
+
+    kurzor.close()
+    kapcsolat.close()
+
+    return szallashelyek
+
+def szallashely_modositasa(regi_azonosito, szallashely):
+    kapcsolat = adatbazis_kapcsolat()
+    kurzor = kapcsolat.cursor()
+
+    if type(szallashely) == Szalloda:
+        tipus = "Szalloda"
+        alap_ar = szallashely.alap_szoba_ar
+        csillag = szallashely.csillagok_szama
+        wellness = szallashely.wellness
+        reggeli = None
+        vizparti = None
+
+    elif type(szallashely) == Panzio:
+        tipus = "Panzio"
+        alap_ar = szallashely.alap_szoba_ar
+        csillag = szallashely.csillagok_szama
+        wellness = None
+        reggeli = szallashely.reggeli
+        vizparti = None
+
+    else:
+        tipus = "Camping"
+        alap_ar = None
+        csillag = None
+        wellness = None
+        reggeli = None
+        vizparti = szallashely.vizparti
+
+    kurzor.execute("""
+        UPDATE szallashelyek
+        SET azonosito = %s,
+            fajta = %s,
+            iranyitoszam = %s,
+            varos = %s,
+            utca = %s,
+            hazszam = %s,
+            tipus = %s,
+            alap_szoba_ar = %s,
+            csillagok_szama = %s,
+            wellness = %s,
+            reggeli = %s,
+            vizparti = %s
+        WHERE azonosito = %s
+    """, (
+        szallashely.azonosito,
+        szallashely.fajta,
+        szallashely.iranyitoszam,
+        szallashely.varos,
+        szallashely.utca,
+        szallashely.hazszam,
+        tipus,
+        alap_ar,
+        csillag,
+        wellness,
+        reggeli,
+        vizparti,
+        regi_azonosito
+    ))
+    kapcsolat.commit()
+    kurzor.close()
+    kapcsolat.close()
 
 class SzallashelyekListaja(list):
 
@@ -250,11 +409,13 @@ class SzallashelyekListaja(list):
             if elem.azonosito == szallashely.azonosito:
                 raise ValueError("Ilyen azonosítóval már létezik szálláshely! ٩(ˋᗣˊ*)")
 
+        szallashely_mentes(szallashely)
         super().append(szallashely)
 
     def torles(self, azonosito):
         for elem in self:
             if elem.azonosito == azonosito:
+                szallashely_torlese(azonosito)
                 super().remove(elem)
                 return
 
@@ -381,8 +542,20 @@ class SzallashelyekListaja(list):
                 setattr(szallashely, kulcs, regi_adatok[kulcs])
 
             raise
-
+        szallashely_modositasa(azonosito,szallashely)
         print("A szálláshely adatai sikeresen módosultak! >^^<")
+
+
+def adatbazis_kapcsolat():
+    kapcsolat = psycopg2.connect(
+        host="localhost",
+        database="postgres",
+        user="postgres",
+        password="Meow>^^<",
+        port="5432"
+    )
+    return kapcsolat
+
 
 
 
