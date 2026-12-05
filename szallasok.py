@@ -240,7 +240,149 @@ class Felhasznalo:
         return self.jelszo_hash == megadott_hash
 
 
+class SzallashelyekListaja(list):
 
+    def append(self, szallashely):
+        if type(szallashely) not in (Szalloda, Panzio, Camping):
+            raise TypeError("Csak szálloda, panzió vagy camping adható hozzá! ٩(ˋᗣˊ*)")
+
+        for elem in self:
+            if elem.azonosito == szallashely.azonosito:
+                raise ValueError("Ilyen azonosítóval már létezik szálláshely! ٩(ˋᗣˊ*)")
+
+        super().append(szallashely)
+
+    def torles(self, azonosito):
+        for elem in self:
+            if elem.azonosito == azonosito:
+                super().remove(elem)
+                return
+
+        raise ValueError("Nem található ilyen azonosítójú szálláshely! ٩(ˋᗣˊ*)")
+
+    def listazas(self):
+        if len(self) == 0:
+            print("A szálláshelylista üres.")
+            return
+
+        for elem in self:
+            print("Azonosító:", elem.azonosito)
+            print("Fajta:", elem.fajta)
+            print("Irányítószám:", elem.iranyitoszam)
+            print("Város:", elem.varos)
+            print("Utca:", elem.utca)
+            print("Házszám:", elem.hazszam)
+            print("Aktuális ár:", elem.aktualis_ar())
+
+            if type(elem) == Szalloda:
+                print("Wellness:", elem.wellness)
+
+            elif type(elem) == Panzio:
+                print("Reggeli:", elem.reggeli)
+
+            elif type(elem) == Camping:
+                print("Vízparti:", elem.vizparti)
+
+    def kereses(self, azonosito=None, varos=None, fajta=None):
+        talalatok = []
+
+        for elem in self:
+            if azonosito is not None and elem.azonosito != azonosito:
+                continue
+
+            if varos is not None and elem.varos.lower() != varos.lower():
+                continue
+
+            if fajta is not None and elem.fajta.lower() != fajta.lower():
+                continue
+
+            talalatok.append(elem)
+
+        return talalatok
+
+    def modositas(self, azonosito, uj_azonosito=None,
+                  fajta=None, iranyitoszam=None, varos=None,
+                  utca=None, hazszam=None, alap_szoba_ar=None,
+                  csillagok_szama=None, wellness=None,
+                  reggeli=None, vizparti=None):
+
+        szallashely = None
+        for elem in self:
+            if elem.azonosito == azonosito:
+                szallashely = elem
+                break
+        if szallashely is None:
+            raise ValueError("Nem található ilyen szálláshely! ٩(ˋᗣˊ*)")
+        if uj_azonosito is not None:
+            for elem in self:
+                if elem.azonosito == uj_azonosito and elem != szallashely:
+                    raise ValueError("Ez az azonosító már foglalt! ٩(ˋᗣˊ*)")
+
+        regi_adatok = {
+            "azonosito": szallashely.azonosito,
+            "fajta": szallashely.fajta,
+            "iranyitoszam": szallashely.iranyitoszam,
+            "varos": szallashely.varos,
+            "utca": szallashely.utca,
+            "hazszam": szallashely.hazszam
+        }
+        if uj_azonosito is not None:
+            regi_adatok["azonosito"] = szallashely.azonosito
+
+        if type(szallashely) in (Szalloda, Panzio):
+            regi_adatok["alap_szoba_ar"] = szallashely.alap_szoba_ar
+            regi_adatok["csillagok_szama"] = szallashely.csillagok_szama
+
+        if type(szallashely) == Szalloda:
+            regi_adatok["wellness"] = szallashely.wellness
+
+        elif type(szallashely) == Panzio:
+            regi_adatok["reggeli"] = szallashely.reggeli
+
+        elif type(szallashely) == Camping:
+            regi_adatok["vizparti"] = szallashely.vizparti
+
+        try:
+            if uj_azonosito is not None:
+                szallashely.azonosito = uj_azonosito
+
+            if fajta is not None:
+                szallashely.fajta = fajta
+
+            if iranyitoszam is not None:
+                szallashely.iranyitoszam = iranyitoszam
+
+            if varos is not None:
+                szallashely.varos = varos
+
+            if utca is not None:
+                szallashely.utca = utca
+
+            if hazszam is not None:
+                szallashely.hazszam = hazszam
+
+            if type(szallashely) in (Szalloda, Panzio):
+                if alap_szoba_ar is not None:
+                    szallashely.alap_szoba_ar = alap_szoba_ar
+
+                if csillagok_szama is not None:
+                    szallashely.csillagok_szama = csillagok_szama
+
+            if type(szallashely) == Szalloda and wellness is not None:
+                szallashely.wellness = wellness
+
+            elif type(szallashely) == Panzio and reggeli is not None:
+                szallashely.reggeli = reggeli
+
+            elif type(szallashely) == Camping and vizparti is not None:
+                szallashely.vizparti = vizparti
+        except (ValueError, TypeError):
+            for kulcs in regi_adatok:
+                setattr(szallashely, kulcs, regi_adatok[kulcs])
+
+            raise
+
+        print("A szálláshely adatai sikeresen módosultak! >^^<")
 
 
 
