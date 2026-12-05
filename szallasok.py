@@ -2,6 +2,8 @@ from abc import ABC, abstractmethod
 from datetime import datetime as dt
 import hashlib
 import psycopg2
+from colorama import Fore, Style, init
+init(autoreset=True)
 
 class Szallashely(ABC):
     def __init__(self, azonosito, fajta, iranyitoszam, varos, utca, hazszam):
@@ -556,7 +558,254 @@ def adatbazis_kapcsolat():
     )
     return kapcsolat
 
+def naplozas(uzenet):
+    with open("naplo.txt", "a", encoding="utf-8") as fajl:
+        fajl.write(f"{dt.now()} - {uzenet}\n")
+
+def menu():
+    print(Fore.LIGHTMAGENTA_EX + "────𓂃⾕ ོ☼𓂃────")
+    print(Fore.LIGHTCYAN_EX + "     SZÁLLÁSHELYKEZELŐ      ")
+    print(Fore.LIGHTMAGENTA_EX + "────𓂃⾕ ོ☼𓂃────")
+
+    print(Fore.LIGHTBLACK_EX + "\n  1. Szálláshelyek listázása")
+    print("  2. Új szálláshely felvétele")
+    print("  3. Szálláshely módosítása")
+    print("  4. Szálláshely törlése")
+    print("  5. Keresés és szűrés")
+    print("  6. Rendezés")
+    print("  7. Statisztikák")
+    print("  8. Részletes szállásadatok")
+    print("  9. Foglalások")
+    print(" 10. Kilépés")
+
+    print(Fore.LIGHTMAGENTA_EX + "\n────𓂃⾕ ོ☼𓂃────")
+
+
+
+def uj_szallashely(szallashelyek):
+    print(Fore.LIGHTMAGENTA_EX + "\n────𓂃⾕ ོ☼𓂃────")
+    print("\n      ÚJ SZÁLLÁSHELY      ")
+    print("1. Szálloda")
+    print("2. Panzió")
+    print("3. Camping")
+
+    tipus = input("Válassz típust: ")
+
+    try:
+        azonosito = input("Azonosító: ")
+        fajta = input("Fajta (üzleti/sport/gyógy/egyéb): ")
+        iranyitoszam = int(input("Irányítószám: "))
+        varos = input("Város: ")
+        utca = input("Utca: ")
+        hazszam = input("Házszám: ")
+
+        if tipus == "1":
+            alap_ar = float(input("Alap szobaár: "))
+            csillagok = int(input("Csillagok száma: "))
+            wellness = input("Wellness (igen/nem): ").lower() == "igen"
+
+            szallashely = Szalloda(
+                azonosito, fajta, iranyitoszam, varos, utca,
+                hazszam, alap_ar, csillagok, wellness
+            )
+
+        elif tipus == "2":
+            alap_ar = float(input("Alap szobaár: "))
+            csillagok = int(input("Csillagok száma: "))
+            reggeli = input("Reggeli (igen/nem): ").lower() == "igen"
+
+            szallashely = Panzio(
+                azonosito, fajta, iranyitoszam, varos, utca,
+                hazszam, alap_ar, csillagok, reggeli
+            )
+
+        elif tipus == "3":
+            vizparti = input("Vízparti (igen/nem): ").lower() == "igen"
+
+            szallashely = Camping(
+                azonosito, fajta, iranyitoszam, varos, utca,
+                hazszam, vizparti
+            )
+
+        else:
+            print("Érvénytelen típus!")
+            return
+
+        szallashelyek.append(szallashely)
+        print(Fore.GREEN + "Sikeres hozzáadás!")
+        naplozas(f"Új szálláshely hozzáadva: {szallashely.azonosito}")
+
+
+    except (ValueError, TypeError) as hiba:
+        print(Fore.RED + f"Hibás adat: {hiba}")
+        naplozas(f"Hibás adatbevitel: {hiba}")
+
+
+def main():
+    naplozas("A program elindult")
+    szallashelyek = szallashelyek_betoltese()
+    print(Fore.LIGHTMAGENTA_EX + "\nBetöltött szálláshelyek:")
+    szallashelyek.listazas()
+    while True:
+        menu()
+        valasztas = input(Fore.LIGHTCYAN_EX + "\n➤ Választás: ")
+
+        match valasztas:
+            case "1":
+                szallashelyek.listazas()
+
+            case "2":
+                uj_szallashely(szallashelyek)
+
+            case "3":
+                azonosito = input("Módosítandó szálláshely azonosítója: ")
+
+                print("Hagyd üresen azt a mezőt, amit nem szeretnél módosítani!")
+
+                uj_azonosito = input("Új azonosító: ") or None
+                fajta = input("Új fajta: ") or None
+                varos = input("Új város: ") or None
+                utca = input("Új utca: ") or None
+                hazszam = input("Új házszám: ") or None
+                iranyitoszam = input("Új irányítószám: ")
+                try:
+                    if iranyitoszam:
+                        iranyitoszam = int(iranyitoszam)
+                    else:
+                        iranyitoszam = None
+
+                    szallashelyek.modositas(
+                        azonosito,
+                        uj_azonosito=uj_azonosito,
+                        fajta=fajta,
+                        varos=varos,
+                        utca=utca,
+                        hazszam=hazszam,
+                        iranyitoszam=iranyitoszam
+                    )
+                    naplozas(f"Szálláshely módosítva: {azonosito}")
+
+                except (ValueError, TypeError) as hiba:
+                    print(Fore.RED + str(hiba))
+            case "4":
+                azonosito = input("Törlendő azonosító: ")
+                megerosites = input("Biztosan törlöd? (igen/nem): ")
+
+                if megerosites.lower() == "igen":
+                    try:
+                        szallashelyek.torles(azonosito)
+                        print(Fore.GREEN + "Sikeres törlés!")
+                        naplozas(f"Szálláshely törölve: {azonosito}")
+
+                    except ValueError as hiba:
+                        print(Fore.RED + str(hiba))
+                        naplozas(f"Sikertelen törlés: {hiba}")
+                else:
+                    print("Törlés megszakítva.")
+            case "5":
+                azonosito = input("Azonosító (Enter, ha nincs): ")
+                fajta = input("Fajta (Enter, ha nincs): ")
+
+                talalatok = szallashelyek.kereses(
+                    azonosito=azonosito or None,
+                    fajta=fajta or None
+                )
+
+                for elem in talalatok:
+                    print(elem.azonosito, elem.fajta, elem.varos)
+
+                if not talalatok:
+                    print("Nincs találat.")
+
+            case "6":
+                print("1. Azonosító szerint")
+                print("2. Fajta szerint")
+                rendezes = input("Választás: ")
+
+                match rendezes:
+                    case "1":
+                        rendezett = sorted(szallashelyek, key=lambda x: x.azonosito)
+                    case "2":
+                        rendezett = sorted(szallashelyek, key=lambda x: x.fajta)
+                    case _:
+                        print("Érvénytelen választás! ٩(ˋᗣˊ*)")
+                        continue
+
+                for elem in rendezett:
+                    print(elem.azonosito, elem.fajta, elem.varos)
+
+            case "7":
+                tipusok = ["Szalloda", "Panzio", "Camping"]
+
+                for tipus in tipusok:
+                    db = sum(1 for elem in szallashelyek
+                             if type(elem).__name__ == tipus)
+                    print(f"{tipus}: {db} db")
+
+                epitett = [elem for elem in szallashelyek
+                           if type(elem).__name__ in ("Szalloda", "Panzio")]
+
+                if epitett:
+                    atlag = sum(elem.alap_szoba_ar for elem in epitett) / len(epitett)
+                    print(f"Átlagos épített szálláshely ár: {atlag:.2f} Ft")
+
+                if szallashelyek:
+                    leggyakoribb = max(
+                        tipusok,
+                        key=lambda tipus: sum(
+                            1 for elem in szallashelyek
+                            if type(elem).__name__ == tipus
+                        )
+                    )
+                    print(f"Leggyakoribb típus: {leggyakoribb}")
+
+
+                varos = input("Add meg a várost: ")
+
+                varos_db = sum(
+                    1 for elem in szallashelyek
+                    if elem.varos.lower() == varos.lower()
+                )
+
+                print(f"{varos} városban {varos_db} szálláshely található.")
+
+            case "8":
+                azonosito = input("Szálláshely azonosítója: ")
+                talalatok = szallashelyek.kereses(azonosito=azonosito)
+
+                if talalatok:
+                    for elem in talalatok:
+                        print(f"Azonosító: {elem.azonosito}")
+                        print(f"Fajta: {elem.fajta}")
+                        print(f"Irányítószám: {elem.iranyitoszam}")
+                        print(f"Város: {elem.varos}")
+                        print(f"Utca: {elem.utca}")
+                        print(f"Házszám: {elem.hazszam}")
+                        print(f"Aktuális ár: {elem.aktualis_ar()} Ft")
+                else:
+                    print("Nincs ilyen szálláshely!")
+
+            case "9":
+                print("Foglalások kezelése")
+
+            case "10":
+                megerosites = input("Biztosan kilépsz? (igen/nem): ")
+
+                if megerosites.lower() == "igen":
+                    naplozas("A program leállt.")
+                    print(Fore.LIGHTMAGENTA_EX + "Pápá! ^^")
+                    break
+            case _:
+                print(Fore.RED + "Érvénytelen választás! ٩(ˋᗣˊ*)")
+                naplozas(f"Hibás menüválasztás: {valasztas}")
+
+        input(Fore.LIGHTBLACK_EX + "\nNyomj Entert a folytatáshoz...")
 
 
 
 
+
+
+
+if __name__ == '__main__':
+    main()
