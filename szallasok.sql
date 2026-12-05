@@ -12,3 +12,12 @@ CREATE TABLE szallashelyek (
     reggeli BOOLEAN,
     vizparti BOOLEAN
 )
+CREATE TABLE foglalasok (
+    id SERIAL PRIMARY KEY,
+    szallashely_azonosito VARCHAR(8) REFERENCES szallashelyek(azonosito),
+    nev VARCHAR(100),
+    telefon VARCHAR(30),
+    email VARCHAR(100),
+    kezdet DATE,
+    veg DATE
+);
