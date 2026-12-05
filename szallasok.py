@@ -1,4 +1,5 @@
 from abc import ABC, abstractmethod
+from datetime import datetime as dt
 
 
 class Szallashely(ABC):
@@ -64,13 +65,13 @@ class Szallashely(ABC):
     def aktualis_ar(self):
         pass
 
-class EpitettSzallas(Szallashely):
+class EpitettSzallas(Szallashely, ABC):
 
         def __init__(self, azonosito, fajta, iranyitoszam, varos, utca, hazszam,
                      alap_szoba_ar, csillagok):
             super().__init__(azonosito, fajta, iranyitoszam, varos, utca, hazszam)
             self.alap_szoba_ar = alap_szoba_ar
-            self.csillagok = csillagok
+            self.csillagok_szama = csillagok
 
         @property
         def alap_szoba_ar(self):
@@ -148,7 +149,7 @@ class Camping(Szallashely):
     @vizparti.setter
     def vizparti(self, ertek):
         if type(ertek) != bool:
-            raise ValueError("A vízparti értéke csak igaz vagy hamis lehet!")
+            raise ValueError("A vízparti értéke csak igaz vagy hamis lehet! ٩(ˋᗣˊ*)")
         self._vizparti = ertek
 
     def aktualis_ar(self):
@@ -156,9 +157,35 @@ class Camping(Szallashely):
             return 5000
         return 3500
 
+class Foglalas:
+    def __init__(self, szallashely_azonosito, nev, telefon, email, kezdet, veg):
+        self.szallashely_azonosito = szallashely_azonosito
+        self.nev = nev
+        self.telefon = telefon
+        self.email = email
+        self.kezdet = kezdet
+        self.veg = veg
 
-    
+        if type(szallashely_azonosito) != str or len(szallashely_azonosito) != 8:
+            raise ValueError("Érvénytelen szálláshely azonosító, 8 karakternyi szöveget adj meg! ٩(ˋᗣˊ*)")
 
+        if not nev.strip():
+            raise ValueError("A név nem lehet üres! ٩(ˋᗣˊ*)")
+
+        if not telefon.strip():
+            raise ValueError("A telefonszám nem lehet üres! ٩(ˋᗣˊ*)")
+
+        if "@" not in email or (".com" not in email and ".hu" not in email):
+            raise ValueError("Érvénytelen e-mail cím! ٩(ˋᗣˊ*)")
+
+        try:
+            self.kezdet = dt.strptime(kezdet, "%Y-%m-%d").date()
+            self.veg = dt.strptime(veg, "%Y-%m-%d").date()
+        except ValueError:
+            raise ValueError("A dátum formátuma év-hónap-nap legyen! ٩(ˋᗣˊ*)")
+
+        if self.kezdet >= self.veg:
+            raise ValueError("A foglalás vége későbbi legyen a kezdeténél! ٩(ˋᗣˊ*)")
 
 
 
